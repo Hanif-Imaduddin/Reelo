@@ -13,7 +13,7 @@
   <a href="https://github.com/Hanif-Imaduddin/Reelo/actions/workflows/ci.yml"><img src="https://github.com/Hanif-Imaduddin/Reelo/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
 </p>
 
-Reelo memutar koleksi video lokal di HP kamu secara fullscreen dengan tampilan swipe-able ala Instagram Reels / TikTok — video diacak dari satu folder pilihanmu, sepenuhnya offline. Tidak ada upload, tidak ada tracking, tidak butuh internet sama sekali.
+Reelo memutar koleksi video lokal di HP kamu secara fullscreen dengan tampilan swipe-able ala Instagram Reels / TikTok — video diacak  dari satu folder pilihanmu, sepenuhnya offline. Tidak ada upload, tidak ada tracking, tidak butuh internet sama sekali.
 
 ## Fitur
 
