@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:video_player/video_player.dart';
+import '../services/storage_service.dart';
 
 class VideoPlayerItem extends StatefulWidget {
   final VideoPlayerController? controller;
   final bool isActive;
-  final String fileName;
+  final String path;
   final int position;
   final int total;
   final int allTimeViews;
@@ -21,7 +23,7 @@ class VideoPlayerItem extends StatefulWidget {
     super.key,
     required this.controller,
     required this.isActive,
-    required this.fileName,
+    required this.path,
     required this.position,
     required this.total,
     required this.allTimeViews,
@@ -95,8 +97,18 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
     });
   }
 
+  /// Mute is remembered per video: muted videos start muted next time.
+  void _toggleMute() {
+    final ctrl = widget.controller;
+    if (ctrl == null) return;
+    final mute = ctrl.value.volume > 0;
+    ctrl.setVolume(mute ? 0 : 1);
+    StorageService.setMuted(widget.path, mute);
+    setState(() {});
+  }
+
   void _copyFileName() {
-    Clipboard.setData(ClipboardData(text: widget.fileName));
+    Clipboard.setData(ClipboardData(text: p.basename(widget.path)));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('Nama file disalin'), duration: Duration(seconds: 1)));
@@ -118,7 +130,7 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    widget.fileName,
+                    p.basename(widget.path),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -163,6 +175,8 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
     final ctrl = widget.controller;
     final initialized = ctrl != null && ctrl.value.isInitialized;
     final showPauseOverlay = initialized && !ctrl.value.isPlaying && widget.isActive;
+    final muted = ctrl != null && ctrl.value.volume == 0;
+    final muteIcon = muted ? Icons.volume_off : Icons.volume_up;
 
     return GestureDetector(
       onTap: _togglePlayPause,
@@ -176,6 +190,12 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
             )
           else
             const Center(child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2)),
+          if (initialized && muted && !showPauseOverlay)
+            Positioned(
+              top: 48,
+              right: 16,
+              child: _RoundButton(icon: muteIcon, onTap: _toggleMute),
+            ),
           if (showPauseOverlay) ...[
             const Positioned.fill(child: ColoredBox(color: Color(0x55000000))),
             Positioned(
@@ -183,6 +203,8 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
               right: 16,
               child: Row(
                 children: [
+                  _RoundButton(icon: muteIcon, onTap: _toggleMute),
+                  const SizedBox(width: 12),
                   if (widget.onToggleQuickAccess != null) ...[
                     _RoundButton(
                       icon: widget.inQuickAccess ? Icons.bookmark : Icons.bookmark_border,

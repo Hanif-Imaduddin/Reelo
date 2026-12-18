@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
 import 'package:video_player/video_player.dart';
 import '../services/storage_service.dart';
 import '../widgets/video_player_item.dart';
@@ -47,6 +46,7 @@ class _FilterScreenState extends State<FilterScreen> {
     for (var i = _index; i <= _index + 1 && i < widget.videos.length; i++) {
       if (_controllers.containsKey(i)) continue;
       final ctrl = VideoPlayerController.file(widget.videos[i]);
+      if (StorageService.isMuted(widget.videos[i].path)) ctrl.setVolume(0);
       _controllers[i] = ctrl;
       ctrl
           .initialize()
@@ -121,7 +121,7 @@ class _FilterScreenState extends State<FilterScreen> {
         child: VideoPlayerItem(
           controller: _controllers[_index],
           isActive: true,
-          fileName: p.basename(path),
+          path: path,
           position: _index + 1,
           total: widget.videos.length,
           allTimeViews: 0,

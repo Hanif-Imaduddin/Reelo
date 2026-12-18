@@ -68,6 +68,8 @@ The app has three logical layers:
 **Widgets** (in `lib/widgets/`):
 - `VideoPlayerItem` — per-video playback UI: tap to pause/resume, ±10s seek buttons, progress bar; pause overlay shows copyable file name, views, position chip (opens queue), home button
 
+**Mute**: per-video, SharedPreferences list `muted`, loaded once in `main()` into a static set (`StorageService.isMuted/setMuted`); screens call `setVolume(0)` when creating a controller, `VideoPlayerItem` toggles it (button in pause overlay, plus a volume-off button while playing muted).
+
 **Virtual folders**: SharedPreferences string lists `quick_access` / `recycle_bin` (`StorageService.getList/setList`). Missing files are pruned when a gallery opens.
 
 **Native channel** `reelo/native` (`MainActivity.kt`, called via `FileService.thumbnail/scan`): `thumbnail` = `MediaMetadataRetriever` frame at 10% of duration (≥1s), JPEG cached in `cacheDir/thumbs`; `scan` = `MediaScannerConnection` after deletes.

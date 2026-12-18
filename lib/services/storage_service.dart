@@ -91,4 +91,21 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(key, paths);
   }
+
+  /// Videos the user muted; loaded once in main() so players can read it synchronously.
+  static const _mutedKey = 'muted';
+  static final _muted = <String>{};
+
+  static Future<void> loadMuted() async {
+    final prefs = await SharedPreferences.getInstance();
+    _muted.addAll(prefs.getStringList(_mutedKey) ?? []);
+  }
+
+  static bool isMuted(String path) => _muted.contains(path);
+
+  static Future<void> setMuted(String path, bool muted) async {
+    muted ? _muted.add(path) : _muted.remove(path);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_mutedKey, _muted.toList());
+  }
 }

@@ -99,6 +99,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
     for (var i = start; i <= end; i++) {
       if (_controllers.containsKey(i)) continue;
       final ctrl = VideoPlayerController.file(widget.videos[i]);
+      if (StorageService.isMuted(widget.videos[i].path)) ctrl.setVolume(0);
       _controllers[i] = ctrl;
       ctrl.initialize().then((_) {
         if (!mounted || _controllers[i] != ctrl) return;
@@ -186,7 +187,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
           return VideoPlayerItem(
             controller: _controllers[index],
             isActive: index == _currentIndex,
-            fileName: p.basename(path),
+            path: path,
             position: index + 1,
             total: widget.videos.length,
             allTimeViews: s.total,
