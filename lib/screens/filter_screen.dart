@@ -4,14 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../services/storage_service.dart';
 import '../widgets/video_player_item.dart';
-import 'video_feed_screen.dart';
 
-/// Unseen videos one at a time: swipe right = keep (counts a view), swipe left = Recycle Bin.
+/// Unfiltered videos one at a time: swipe right = keep, swipe left = Recycle Bin.
+/// Either way the video is marked filtered; views are not touched.
 class FilterScreen extends StatefulWidget {
   final List<File> videos;
   final List<String> bin;
+  final List<String> filtered;
+  final Map<String, ViewStat> views;
 
-  const FilterScreen({super.key, required this.videos, required this.bin});
+  const FilterScreen({super.key, required this.videos, required this.bin, required this.filtered, required this.views});
 
   @override
   State<FilterScreen> createState() => _FilterScreenState();
@@ -20,6 +22,7 @@ class FilterScreen extends StatefulWidget {
 class _FilterScreenState extends State<FilterScreen> {
   final _storage = StorageService();
   late final List<String> _bin = List.of(widget.bin);
+  late final List<String> _filtered = List.of(widget.filtered);
   final Map<int, VideoPlayerController> _controllers = {};
   int _index = 0;
 
@@ -63,9 +66,9 @@ class _FilterScreenState extends State<FilterScreen> {
 
   void _onSwiped(DismissDirection dir) {
     final path = widget.videos[_index].path;
-    if (dir == DismissDirection.startToEnd) {
-      if (VideoFeedScreen.countedThisRun.add(path)) _storage.recordView(path);
-    } else {
+    _filtered.add(path);
+    _storage.setList(StorageService.filteredKey, _filtered);
+    if (dir == DismissDirection.endToStart) {
       _bin.add(path);
       _storage.setList(StorageService.recycleBinKey, _bin);
     }
@@ -124,8 +127,8 @@ class _FilterScreenState extends State<FilterScreen> {
           path: path,
           position: _index + 1,
           total: widget.videos.length,
-          allTimeViews: 0,
-          weeklyViews: 0,
+          allTimeViews: widget.views[path]?.total ?? 0,
+          weeklyViews: widget.views[path]?.weekly ?? 0,
           onShowQueue: null,
           onHome: () => Navigator.pop(context),
         ),

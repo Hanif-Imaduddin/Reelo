@@ -82,6 +82,9 @@ class StorageService {
   static const quickAccessKey = 'quick_access';
   static const recycleBinKey = 'recycle_bin';
 
+  /// Videos already decided in Filter mode (kept or binned). Separate from views.
+  static const filteredKey = 'filtered';
+
   Future<List<String>> getList(String key) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getStringList(key) ?? [];

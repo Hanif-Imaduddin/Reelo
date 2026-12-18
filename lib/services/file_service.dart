@@ -69,8 +69,4 @@ class FileService {
       await _native.invokeMethod('scan', paths);
     } catch (_) {}
   }
-
-  /// Filter-mode candidates: never viewed and not in the Recycle Bin.
-  static List<File> unseen(List<File> files, Set<String> viewed, Set<String> bin) =>
-      files.where((f) => !viewed.contains(f.path) && !bin.contains(f.path)).toList();
 }

@@ -76,15 +76,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _filter() async {
+    final filtered = await _storage.getList(StorageService.filteredKey);
     final views = await _storage.loadViews();
     final (playable, bin) = await _playable();
     if (!mounted) return;
-    final unseen = FileService.unseen(playable, views.keys.toSet(), bin.toSet())..shuffle();
-    if (unseen.isEmpty) return _snack('Semua video sudah pernah dilihat');
+    final done = filtered.toSet();
+    final todo = playable.where((f) => !done.contains(f.path)).toList()..shuffle();
+    if (todo.isEmpty) return _snack('Semua video sudah difilter');
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FilterScreen(videos: unseen, bin: bin),
+        builder: (_) => FilterScreen(videos: todo, bin: bin, filtered: filtered, views: views),
       ),
     );
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -193,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 OutlinedButton.icon(
                   onPressed: _filter,
                   icon: const Icon(Icons.swipe),
-                  label: const Text('Filter video belum dilihat'),
+                  label: const Text('Filter video'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white38),

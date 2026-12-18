@@ -34,9 +34,4 @@ void main() {
     expect(FileService.mixedQueue([], (_) => 0), isEmpty);
     expect(names(FileService.mixedQueue([File('a.mp4')], (_) => 0)), ['a.mp4']);
   });
-
-  test('unseen drops viewed and Recycle Bin videos', () {
-    final files = ['a', 'b', 'c', 'd'].map(File.new).toList();
-    expect(names(FileService.unseen(files, {'a'}, {'c'})), ['b', 'd']);
-  });
 }

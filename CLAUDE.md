@@ -62,7 +62,7 @@ The app has three logical layers:
 - `FolderPickerScreen` — folder selection UI with permission/empty-folder error states
 - `HomeScreen` — shows app version, mode choice (Random / Campuran + views basis all-time / 7 days), Filter, Quick Access, Recycle Bin, change folder, reset views; re-scans the folder and excludes Recycle Bin paths before every session
 - `VideoFeedScreen` — vertical `PageView.builder` with one video per page (optional `initialIndex`); lazily initializes/disposes `VideoPlayerController`s in a ±3 window around the current index; records one view per video per app run; queue bottom sheet; Quick Access bookmark toggle
-- `FilterScreen` — unseen (0 views), non-binned videos one at a time in a `Dismissible`: swipe right = keep (records a view), swipe left = add to Recycle Bin
+- `FilterScreen` — not-yet-filtered, non-binned videos one at a time in a `Dismissible`: swipe right = keep, swipe left = add to Recycle Bin; both add the path to the `filtered` list (views untouched)
 - `GalleryScreen(isBin)` — 3-column thumbnail grid for Quick Access or Recycle Bin; tap plays via `VideoFeedScreen`, long-press selects; QA: remove; Bin: restore / permanent delete
 
 **Widgets** (in `lib/widgets/`):
@@ -70,7 +70,7 @@ The app has three logical layers:
 
 **Mute**: per-video, SharedPreferences list `muted`, loaded once in `main()` into a static set (`StorageService.isMuted/setMuted`); screens call `setVolume(0)` when creating a controller, `VideoPlayerItem` toggles it (button in pause overlay, plus a volume-off button while playing muted).
 
-**Virtual folders**: SharedPreferences string lists `quick_access` / `recycle_bin` (`StorageService.getList/setList`). Missing files are pruned when a gallery opens.
+**Virtual folders**: SharedPreferences string lists `quick_access` / `recycle_bin` / `filtered` (`StorageService.getList/setList`). Missing files are pruned when a gallery opens.
 
 **Native channel** `reelo/native` (`MainActivity.kt`, called via `FileService.thumbnail/scan`): `thumbnail` = `MediaMetadataRetriever` frame at 10% of duration (≥1s), JPEG cached in `cacheDir/thumbs`; `scan` = `MediaScannerConnection` after deletes.
 
