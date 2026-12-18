@@ -60,11 +60,17 @@ The app has three logical layers:
 **Screens** (in `lib/screens/`):
 - `SplashScreen` — checks SharedPreferences on startup; routes to folder picker or home
 - `FolderPickerScreen` — folder selection UI with permission/empty-folder error states
-- `HomeScreen` — shows app version, mode choice (Random / Campuran + views basis all-time / 7 days), change folder, reset views; pushes the feed
-- `VideoFeedScreen` — vertical `PageView.builder` with one video per page; lazily initializes/disposes `VideoPlayerController`s in a ±3 window around the current index; records one view per video per app run; queue bottom sheet
+- `HomeScreen` — shows app version, mode choice (Random / Campuran + views basis all-time / 7 days), Filter, Quick Access, Recycle Bin, change folder, reset views; re-scans the folder and excludes Recycle Bin paths before every session
+- `VideoFeedScreen` — vertical `PageView.builder` with one video per page (optional `initialIndex`); lazily initializes/disposes `VideoPlayerController`s in a ±3 window around the current index; records one view per video per app run; queue bottom sheet; Quick Access bookmark toggle
+- `FilterScreen` — unseen (0 views), non-binned videos one at a time in a `Dismissible`: swipe right = keep (records a view), swipe left = add to Recycle Bin
+- `GalleryScreen(isBin)` — 3-column thumbnail grid for Quick Access or Recycle Bin; tap plays via `VideoFeedScreen`, long-press selects; QA: remove; Bin: restore / permanent delete
 
 **Widgets** (in `lib/widgets/`):
 - `VideoPlayerItem` — per-video playback UI: tap to pause/resume, ±10s seek buttons, progress bar; pause overlay shows copyable file name, views, position chip (opens queue), home button
+
+**Virtual folders**: SharedPreferences string lists `quick_access` / `recycle_bin` (`StorageService.getList/setList`). Missing files are pruned when a gallery opens.
+
+**Native channel** `reelo/native` (`MainActivity.kt`, called via `FileService.thumbnail/scan`): `thumbnail` = `MediaMetadataRetriever` frame at 10% of duration (≥1s), JPEG cached in `cacheDir/thumbs`; `scan` = `MediaScannerConnection` after deletes.
 
 **Views**: stored in SharedPreferences key `views` as JSON `{path: {t: allTimeCount, r: [epochMs in last 7 days]}}` (`StorageService`). Mixed mode = `FileService.mixedQueue`: alternates random order and fewest-views-first order, no duplicates.
 
@@ -86,6 +92,8 @@ Storage permission varies by API level — this must be handled correctly:
 | Android 13+ | 33+ | `READ_MEDIA_VIDEO` |
 
 Declare both in `AndroidManifest.xml` and use `permission_handler` to request at runtime.
+
+Permanent delete (Recycle Bin) needs write access: `MANAGE_EXTERNAL_STORAGE` ("All files access", API 30+) or `WRITE_EXTERNAL_STORAGE` (API 26–29, plus `requestLegacyExternalStorage` for 29) — see `PermissionService.requestDeletePermission`.
 
 ## Supported Video Formats
 

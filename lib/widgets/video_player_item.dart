@@ -10,8 +10,12 @@ class VideoPlayerItem extends StatefulWidget {
   final int total;
   final int allTimeViews;
   final int weeklyViews;
-  final VoidCallback onShowQueue;
+  final VoidCallback? onShowQueue;
   final VoidCallback onHome;
+
+  /// Quick Access bookmark in the pause overlay; hidden when [onToggleQuickAccess] is null.
+  final bool inQuickAccess;
+  final VoidCallback? onToggleQuickAccess;
 
   const VideoPlayerItem({
     super.key,
@@ -24,6 +28,8 @@ class VideoPlayerItem extends StatefulWidget {
     required this.weeklyViews,
     required this.onShowQueue,
     required this.onHome,
+    this.inQuickAccess = false,
+    this.onToggleQuickAccess,
   });
 
   @override
@@ -93,10 +99,7 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
     Clipboard.setData(ClipboardData(text: widget.fileName));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
-        content: Text('Nama file disalin'),
-        duration: Duration(seconds: 1),
-      ));
+      ..showSnackBar(const SnackBar(content: Text('Nama file disalin'), duration: Duration(seconds: 1)));
   }
 
   Widget _buildInfo(BuildContext context) {
@@ -140,19 +143,13 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
           onTap: widget.onShowQueue,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(16)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.queue_play_next, color: Colors.white, size: 18),
                 const SizedBox(width: 6),
-                Text(
-                  '${widget.position} / ${widget.total}',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
+                Text('${widget.position} / ${widget.total}', style: const TextStyle(color: Colors.white, fontSize: 13)),
               ],
             ),
           ),
@@ -175,31 +172,26 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
           const ColoredBox(color: Colors.black),
           if (initialized)
             Center(
-              child: AspectRatio(
-                aspectRatio: ctrl.value.aspectRatio,
-                child: VideoPlayer(ctrl),
-              ),
+              child: AspectRatio(aspectRatio: ctrl.value.aspectRatio, child: VideoPlayer(ctrl)),
             )
           else
-            const Center(
-              child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2),
-            ),
+            const Center(child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2)),
           if (showPauseOverlay) ...[
             const Positioned.fill(child: ColoredBox(color: Color(0x55000000))),
             Positioned(
               top: 48,
               right: 16,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onHome,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: const Icon(Icons.home, color: Colors.white, size: 24),
-                ),
+              child: Row(
+                children: [
+                  if (widget.onToggleQuickAccess != null) ...[
+                    _RoundButton(
+                      icon: widget.inQuickAccess ? Icons.bookmark : Icons.bookmark_border,
+                      onTap: widget.onToggleQuickAccess!,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  _RoundButton(icon: Icons.home, onTap: widget.onHome),
+                ],
               ),
             ),
             Center(
@@ -213,10 +205,7 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
                     onTap: _togglePlayPause,
                     child: Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        color: Colors.black54,
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
                       child: const Icon(Icons.play_arrow, color: Colors.white, size: 52),
                     ),
                   ),
@@ -233,10 +222,7 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildInfo(context),
-                  ),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _buildInfo(context)),
                   GestureDetector(
                     onTap: () {},
                     child: VideoProgressIndicator(
@@ -258,17 +244,10 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
             Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
                 child: Text(
                   _seekLabel!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -292,6 +271,26 @@ class _SeekButton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Icon(icon, color: Colors.white, size: 44),
+      ),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _RoundButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(24)),
+        child: Icon(icon, color: Colors.white, size: 24),
       ),
     );
   }

@@ -24,6 +24,9 @@ Reelo memutar koleksi video lokal di HP kamu secara fullscreen dengan tampilan s
 - **Seek ±10 detik** — kontrol cepat maju/mundur
 - **Fullscreen murni** — tanpa status bar maupun navigation bar
 - **Pilih & simpan folder** — path folder tersimpan permanen, tidak perlu pilih ulang tiap buka app
+- **Quick Access** — simpan video favorit (ikon bookmark saat pause), lihat dalam galeri thumbnail, putar ala Reels
+- **Filter** — tampilkan video yang belum pernah dilihat: geser kanan untuk pertahankan, geser kiri ke Recycle Bin
+- **Recycle Bin** — video di sini disembunyikan dari Random/Campuran; bisa dipulihkan atau dihapus permanen (butuh izin "Akses semua file")
 
 ## Download
 

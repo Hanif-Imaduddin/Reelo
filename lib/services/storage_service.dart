@@ -51,10 +51,12 @@ class StorageService {
   Future<Map<String, ViewStat>> loadViews() async {
     final prefs = await SharedPreferences.getInstance();
     final cutoff = DateTime.now().subtract(_week).millisecondsSinceEpoch;
-    return _rawViews(prefs).map((path, v) => MapEntry(path, (
-          total: (v['t'] as num).toInt(),
-          weekly: (v['r'] as List).where((ms) => (ms as num) > cutoff).length,
-        )));
+    return _rawViews(prefs).map(
+      (path, v) => MapEntry(path, (
+        total: (v['t'] as num).toInt(),
+        weekly: (v['r'] as List).where((ms) => (ms as num) > cutoff).length,
+      )),
+    );
   }
 
   // ponytail: rewrites the whole map on every view; fine for thousands of files, move to sqflite if it gets slow.
@@ -74,5 +76,19 @@ class StorageService {
   Future<void> resetViews() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_viewsKey);
+  }
+
+  /// Virtual folders: lists of absolute video paths.
+  static const quickAccessKey = 'quick_access';
+  static const recycleBinKey = 'recycle_bin';
+
+  Future<List<String>> getList(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(key) ?? [];
+  }
+
+  Future<void> setList(String key, List<String> paths) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(key, paths);
   }
 }

@@ -9,25 +9,23 @@ import '../widgets/video_player_item.dart';
 class VideoFeedScreen extends StatefulWidget {
   final List<File> videos;
   final Map<String, ViewStat> views;
+  final int initialIndex;
 
   /// Paths already counted since the app started: one view per video per app run.
   static final countedThisRun = <String>{};
 
-  const VideoFeedScreen({
-    super.key,
-    required this.videos,
-    required this.views,
-  });
+  const VideoFeedScreen({super.key, required this.videos, required this.views, this.initialIndex = 0});
 
   @override
   State<VideoFeedScreen> createState() => _VideoFeedScreenState();
 }
 
 class _VideoFeedScreenState extends State<VideoFeedScreen> {
-  final _pageController = PageController();
+  late final _pageController = PageController(initialPage: widget.initialIndex);
   final _storage = StorageService();
   late final Map<String, ViewStat> _views = Map.of(widget.views);
-  int _currentIndex = 0;
+  late int _currentIndex = widget.initialIndex;
+  List<String> _quickAccess = [];
   final Map<int, VideoPlayerController> _controllers = {};
 
   static const _ahead = 3;
@@ -37,8 +35,26 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    _updateControllers(0);
-    _countView(0);
+    _updateControllers(_currentIndex);
+    _countView(_currentIndex);
+    _storage.getList(StorageService.quickAccessKey).then((l) {
+      if (mounted) setState(() => _quickAccess = l);
+    });
+  }
+
+  Future<void> _toggleQuickAccess(String path) async {
+    final added = !_quickAccess.contains(path);
+    setState(() => added ? _quickAccess.add(path) : _quickAccess.remove(path));
+    await _storage.setList(StorageService.quickAccessKey, _quickAccess);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(added ? 'Ditambahkan ke Quick Access' : 'Dihapus dari Quick Access'),
+          duration: const Duration(seconds: 1),
+        ),
+      );
   }
 
   @override
@@ -105,9 +121,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
 
   void _showQueue() {
     const rowHeight = 72.0;
-    final scroll = ScrollController(
-      initialScrollOffset: ((_currentIndex - 2) * rowHeight).clamp(0, double.infinity),
-    );
+    final scroll = ScrollController(initialScrollOffset: ((_currentIndex - 2) * rowHeight).clamp(0, double.infinity));
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -137,10 +151,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                     selectedTileColor: Colors.white12,
                     selectedColor: Colors.white,
                     textColor: Colors.white70,
-                    leading: SizedBox(
-                      width: 40,
-                      child: Text('${i + 1}', textAlign: TextAlign.right),
-                    ),
+                    leading: SizedBox(width: 40, child: Text('${i + 1}', textAlign: TextAlign.right)),
                     title: Text(p.basename(f.path), maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(
                       '${_fileDate(f)} · 👁 ${s.total}× · 7 hari: ${s.weekly}×',
@@ -182,6 +193,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
             weeklyViews: s.weekly,
             onShowQueue: _showQueue,
             onHome: () => Navigator.pop(context),
+            inQuickAccess: _quickAccess.contains(path),
+            onToggleQuickAccess: () => _toggleQuickAccess(path),
           );
         },
       ),
